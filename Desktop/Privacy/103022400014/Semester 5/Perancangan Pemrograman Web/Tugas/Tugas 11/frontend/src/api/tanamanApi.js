@@ -1,12 +1,14 @@
+import { buildTanamanQuery } from '../utils/tanaman.js';
+
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
     },
-    ...options,
   });
 
   if (!res.ok) {
@@ -27,15 +29,8 @@ async function request(path, options = {}) {
   return res.json();
 }
 
-export function fetchTanaman({ search = '', kategori = 'Semua', tersedia = 'semua' } = {}) {
-  const params = new URLSearchParams();
-  if (search.trim()) params.set('search', search.trim());
-  if (kategori && kategori !== 'Semua') params.set('kategori', kategori);
-  if (tersedia === 'true' || tersedia === 'false') {
-    params.set('tersedia', tersedia);
-  }
-  const qs = params.toString();
-  return request(`/tanaman${qs ? `?${qs}` : ''}`);
+export function fetchTanaman(filter = {}) {
+  return request(`/tanaman${buildTanamanQuery(filter)}`);
 }
 
 export function fetchStats() {
@@ -59,5 +54,13 @@ export function updateTanaman(id, payload) {
 export function deleteTanaman(id) {
   return request(`/tanaman/${id}`, {
     method: 'DELETE',
+  });
+}
+
+export function draftTanaman(text, adminToken) {
+  return request('/ai/tanaman-draft', {
+    method: 'POST',
+    headers: { 'x-admin-token': adminToken },
+    body: JSON.stringify({ text }),
   });
 }

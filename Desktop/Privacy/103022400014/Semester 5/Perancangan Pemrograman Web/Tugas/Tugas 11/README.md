@@ -86,3 +86,15 @@ Simpan hasil screenshot ke folder `docs/screenshots/`, lalu sesuaikan nama file 
 ### 3. Tampilan Aplikasi Web (Desktop & Mobile)
 - Tampilan Desktop: `docs/screenshots/05-tampilan-desktop.png`
 - Tampilan Mobile (DevTools Responsive): `docs/screenshots/06-tampilan-mobile.png`
+
+Tugas Minggu 12
+### Hasil Unit Test
+![Hasil unit test](docs/screenshots/Hasil%20npm%20test,%20Tugas%2012.png)
+
+### Lighthouse Sebelum Optimisasi
+![Mobile](docs/screenshots/Hasil%20Light%20House%20Mobile,%20Tugas%2012.png)
+![Desktop](docs/screenshots/Hasil%20Light%20House%20Desktop,%20Tugas%202.png)
+
+### Lighthouse Sesudah Optimisasi
+![Mobile](docs/screenshots/Hasil%20Light%20House%20Mobile%20After%20Add%20Code,%20Tugas%2012.png)
+![Desktop](docs/screenshots/Hasil%20Light%20House%20Desktop%20After%20Add%20Code,%20Tugas%2012.png)
