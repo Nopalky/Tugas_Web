@@ -2,11 +2,11 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
     },
-    ...options,
   });
 
   if (!res.ok) {
@@ -59,5 +59,13 @@ export function updateTanaman(id, payload) {
 export function deleteTanaman(id) {
   return request(`/tanaman/${id}`, {
     method: 'DELETE',
+  });
+}
+
+export function draftTanaman(text, adminToken) {
+  return request('/ai/tanaman-draft', {
+    method: 'POST',
+    headers: { 'x-admin-token': adminToken },
+    body: JSON.stringify({ text }),
   });
 }

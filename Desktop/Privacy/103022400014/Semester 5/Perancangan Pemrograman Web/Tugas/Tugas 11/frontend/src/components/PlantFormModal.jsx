@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles, X } from 'lucide-react';
+import { draftTanaman } from '../api/tanamanApi';
 
 const KATEGORI_OPTIONS = [
   'Tanaman Hias',
@@ -27,6 +28,11 @@ export default function PlantFormModal({
   submitting,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [aiText, setAiText] = useState('');
+  const [adminToken, setAdminToken] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState(null);
+  const requestId = useRef(0); // untuk mengabaikan balasan AI yang terlambat
 
   useEffect(() => {
     if (initialData) {
@@ -42,9 +48,41 @@ export default function PlantFormModal({
     } else {
       setForm(INITIAL_FORM);
     }
+    requestId.current += 1;
+    setAiText('');
+    setAiLoading(false);
+    setAiMessage(null);
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
+
+  // Hasil AI hanya mengisi form. Penyimpanan tetap lewat tombol submit.
+  const handleDraft = async () => {
+    const id = ++requestId.current;
+    setAiLoading(true);
+    setAiMessage(null);
+    try {
+      const draft = await draftTanaman(aiText, adminToken);
+      if (id !== requestId.current) return;
+      setForm((prev) => ({
+        ...prev,
+        nama: draft.nama,
+        kategori: draft.kategori,
+        harga: draft.harga === null ? '' : String(draft.harga),
+        stok: String(draft.stok),
+        tersedia: draft.tersedia,
+        deskripsi: draft.deskripsi,
+      }));
+      setAiMessage({
+        ok: true,
+        text: 'Draf dari AI, belum disimpan. Periksa dan lengkapi dulu.',
+      });
+    } catch (err) {
+      if (id !== requestId.current) return;
+      setAiMessage({ ok: false, text: err.message });
+    }
+    setAiLoading(false);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -61,7 +99,7 @@ export default function PlantFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
           <h2 className="text-lg font-semibold text-stone-900">
             {initialData ? 'Edit Data Tanaman' : 'Tambah Tanaman Baru'}
@@ -75,6 +113,54 @@ export default function PlantFormModal({
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {!initialData && (
+          <div className="mb-4 space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
+              <Sparkles className="h-4 w-4" />
+              Isi Otomatis dengan AI
+            </p>
+            <textarea
+              rows={2}
+              maxLength={500}
+              aria-label="Catatan untuk AI"
+              placeholder="Contoh: masuk monstera 5 pot, harga 150 ribu"
+              value={aiText}
+              onChange={(e) => setAiText(e.target.value)}
+              className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm"
+            />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="password"
+                aria-label="Token admin"
+                placeholder="Token admin"
+                autoComplete="off"
+                value={adminToken}
+                onChange={(e) => setAdminToken(e.target.value)}
+                className="flex-1 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleDraft}
+                disabled={aiLoading || aiText.trim().length < 5 || !adminToken}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {aiLoading ? 'Memproses...' : 'Buat Draf'}
+              </button>
+            </div>
+            <p className="text-xs text-stone-500">
+              Teks dikirim ke layanan AI pihak ketiga (Groq). Jangan tulis data pribadi.
+            </p>
+            {aiMessage && (
+              <p
+                role="status"
+                className={`text-sm ${aiMessage.ok ? 'text-emerald-800' : 'text-rose-700'}`}
+              >
+                {aiMessage.text}
+              </p>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
