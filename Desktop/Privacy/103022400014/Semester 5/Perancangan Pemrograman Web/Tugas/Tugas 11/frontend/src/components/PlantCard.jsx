@@ -1,15 +1,8 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { CheckCircle2, Pencil, Sprout, Trash2, XCircle } from 'lucide-react';
+import { formatRupiah } from '../utils/tanaman.js';
 
-function formatRupiah(angka) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(angka);
-}
-
-export default function PlantCard({
+function PlantCard({
   tanaman,
   onToggleTersedia,
   onEdit,
@@ -24,6 +17,10 @@ export default function PlantCard({
           <img
             src={tanaman.gambarUrl}
             alt={tanaman.nama}
+            loading="lazy"
+            decoding="async"
+            width="400"
+            height="176"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover"
           />
@@ -116,3 +113,5 @@ export default function PlantCard({
     </article>
   );
 }
+
+export default memo(PlantCard);

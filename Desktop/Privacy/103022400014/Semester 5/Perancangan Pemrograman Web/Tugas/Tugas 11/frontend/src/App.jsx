@@ -28,6 +28,8 @@ const KATEGORI_FILTER = [
   'Bunga',
 ];
 
+const PAGE_SIZE = 6;
+
 export default function App() {
   const [plants, setPlants] = useState([]);
   const [stats, setStats] = useState({
@@ -42,6 +44,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlant, setEditingPlant] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -56,6 +59,7 @@ export default function App() {
       ]);
       setPlants(listData);
       setStats(statsData);
+      setVisibleCount(PAGE_SIZE);
     } catch (err) {
       setError(
         err.message ||
@@ -78,10 +82,10 @@ export default function App() {
     setModalOpen(true);
   };
 
-  const handleOpenEdit = (plant) => {
+  const handleOpenEdit = useCallback((plant) => {
     setEditingPlant(plant);
     setModalOpen(true);
-  };
+  }, []);
 
   const handleSubmitForm = async (payload) => {
     setSubmitting(true);
@@ -102,26 +106,32 @@ export default function App() {
     }
   };
 
-  const handleToggleTersedia = async (plant) => {
-    setError('');
-    try {
-      await updateTanaman(plant.id, { tersedia: !plant.tersedia });
-      await loadData();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  const handleToggleTersedia = useCallback(
+    async (plant) => {
+      setError('');
+      try {
+        await updateTanaman(plant.id, { tersedia: !plant.tersedia });
+        await loadData();
+      } catch (err) {
+        setError(err.message);
+      }
+    },
+    [loadData],
+  );
 
-  const handleDelete = async (plant) => {
-    if (!window.confirm(`Hapus "${plant.nama}" dari katalog?`)) return;
-    setError('');
-    try {
-      await deleteTanaman(plant.id);
-      await loadData();
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+  const handleDelete = useCallback(
+    async (plant) => {
+      if (!window.confirm(`Hapus "${plant.nama}" dari katalog?`)) return;
+      setError('');
+      try {
+        await deleteTanaman(plant.id);
+        await loadData();
+      } catch (err) {
+        setError(err.message);
+      }
+    },
+    [loadData],
+  );
 
   return (
     <div className="min-h-screen bg-stone-50">
@@ -291,7 +301,7 @@ export default function App() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {plants.map((plant) => (
+              {plants.slice(0, visibleCount).map((plant) => (
                 <PlantCard
                   key={plant.id}
                   tanaman={plant}
@@ -300,6 +310,18 @@ export default function App() {
                   onDelete={handleDelete}
                 />
               ))}
+            </div>
+          )}
+
+          {!loading && plants.length > visibleCount && (
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="rounded-xl border border-stone-200 bg-white px-5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Tampilkan lebih banyak ({plants.length - visibleCount} lagi)
+              </button>
             </div>
           )}
         </section>

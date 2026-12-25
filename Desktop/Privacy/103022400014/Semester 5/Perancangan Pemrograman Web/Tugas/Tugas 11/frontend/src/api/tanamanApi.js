@@ -1,3 +1,5 @@
+import { buildTanamanQuery } from '../utils/tanaman.js';
+
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 async function request(path, options = {}) {
@@ -27,15 +29,8 @@ async function request(path, options = {}) {
   return res.json();
 }
 
-export function fetchTanaman({ search = '', kategori = 'Semua', tersedia = 'semua' } = {}) {
-  const params = new URLSearchParams();
-  if (search.trim()) params.set('search', search.trim());
-  if (kategori && kategori !== 'Semua') params.set('kategori', kategori);
-  if (tersedia === 'true' || tersedia === 'false') {
-    params.set('tersedia', tersedia);
-  }
-  const qs = params.toString();
-  return request(`/tanaman${qs ? `?${qs}` : ''}`);
+export function fetchTanaman(filter = {}) {
+  return request(`/tanaman${buildTanamanQuery(filter)}`);
 }
 
 export function fetchStats() {

@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { draftTanaman } from '../api/tanamanApi';
-
-const KATEGORI_OPTIONS = [
-  'Tanaman Hias',
-  'Kaktus & Sukulen',
-  'Tanaman Outdoor',
-  'Tanaman Herbal',
-  'Bunga',
-];
+import { KATEGORI_OPTIONS, validatePlantForm } from '../utils/tanaman.js';
 
 const INITIAL_FORM = {
   nama: '',
@@ -28,6 +21,7 @@ export default function PlantFormModal({
   submitting,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [formErrors, setFormErrors] = useState([]);
   const [aiText, setAiText] = useState('');
   const [adminToken, setAdminToken] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
@@ -49,6 +43,7 @@ export default function PlantFormModal({
       setForm(INITIAL_FORM);
     }
     requestId.current += 1;
+    setFormErrors([]);
     setAiText('');
     setAiLoading(false);
     setAiMessage(null);
@@ -86,6 +81,12 @@ export default function PlantFormModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const { valid, errors } = validatePlantForm(form);
+    if (!valid) {
+      setFormErrors(Object.values(errors));
+      return;
+    }
+    setFormErrors([]);
     onSubmit({
       nama: form.nama.trim(),
       kategori: form.kategori,
@@ -273,6 +274,17 @@ export default function PlantFormModal({
               className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none"
             />
           </div>
+
+          {formErrors.length > 0 && (
+            <ul
+              role="alert"
+              className="list-disc rounded-xl bg-rose-50 py-2 pr-3 pl-7 text-sm text-rose-700"
+            >
+              {formErrors.map((msg) => (
+                <li key={msg}>{msg}</li>
+              ))}
+            </ul>
+          )}
 
           <div className="flex justify-end gap-2.5 pt-2">
             <button
